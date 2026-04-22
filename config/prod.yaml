@@ -1,0 +1,68 @@
+# Production Configuration
+
+environment: production
+debug: false
+log_level: INFO
+
+# Application
+app:
+  name: ChatBot MLOps
+  version: 0.1.0
+  api_prefix: /api/v1
+
+# Database (Cloud SQL)
+database:
+  url: postgresql://chatbot_user:${DB_PASSWORD}@cloudsql-proxy:5432/chatbot_db
+  echo: false
+  pool_size: 20
+  max_overflow: 40
+
+# Redis (Memorystore)
+redis:
+  host: ${REDIS_HOST}
+  port: 6379
+  db: 0
+  ttl: 3600
+  ssl: true
+
+# GCP Configuration
+gcp:
+  project_id: ${GCP_PROJECT_ID}
+  region: us-central1
+  
+# Vector Store (Vertex AI Vector Search in production)
+vector_store:
+  type: vertex_ai_vector_search
+  index_id: ${VERTEX_SEARCH_INDEX_ID}
+  endpoint_id: ${VERTEX_SEARCH_ENDPOINT_ID}
+
+# LLM Configuration
+llm:
+  provider: vertex_ai
+  model_name: gemini-1.5-pro
+  temperature: 0.7
+  max_tokens: 1024
+  
+# RAG Configuration
+rag:
+  embedding_model: sentence-transformers/all-MiniLM-L6-v2
+  chunk_size: 512
+  chunk_overlap: 50
+  top_k_results: 5
+
+# Monitoring (Cloud Logging & Tracing)
+monitoring:
+  enabled: true
+  jaeger_enabled: true
+  log_level: INFO
+  gcp_logging: true
+  gcp_tracing: true
+  
+# Experiment Tracking
+experiments:
+  tracking_uri: gs://${GCP_PROJECT_ID}-mlflow
+  backend_store_uri: postgresql://mlflow_user:${MLFLOW_DB_PASSWORD}@cloudsql-proxy:5432/mlflow_db
+  
+# API Keys (from Secret Manager)
+api_keys:
+  gemini_api_key: ${GEMINI_API_KEY_FROM_SECRET_MANAGER}
